@@ -1,11 +1,14 @@
 # Playwright QA Portfolio
 
+[![Playwright Tests](https://github.com/TyrekePitter/playwright-qa-portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/TyrekePitter/playwright-qa-portfolio/actions/workflows/playwright.yml)
+
 Automated browser tests written in TypeScript with Playwright. This repo is a
 work in progress — the sections below describe what is actually built and
 verified today, not what is planned.
 
-**Current state:** 9 tests, 13 cases, 3 browsers, 39 passing in 33.9s.
-No CI yet (Week 5). No `waitForTimeout` anywhere, and there won't be.
+**Current state:** 9 tests, 13 cases, 3 browsers, 39 passing in 23.2s on the CI
+runner. CI runs on every push via GitHub Actions across chromium, firefox and
+webkit. No `waitForTimeout` anywhere, and there won't be.
 
 ## Running it
 
@@ -76,5 +79,5 @@ Playwright, TypeScript, `tsconfig` strict mode. Chromium, Firefox, WebKit.
 
 ## Not built yet
 
-Page Object Model refactor, fixtures, API tests, CI, and the flaky-test
-investigation are Weeks 2–6. This README will say so until they exist.
+API tests and the flaky-test investigation are Weeks 3–6. This README will say
+so until they exist.
