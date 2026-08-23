@@ -23,6 +23,7 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         // App under test emits data-testid, not the data-test used by saucedemo.
         testIdAttribute: "data-testid",
+        baseURL: process.env.APP_URL ?? "http://localhost:8501",
       },
     },
   ],
