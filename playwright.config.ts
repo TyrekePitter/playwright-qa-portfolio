@@ -19,7 +19,11 @@ export default defineConfig({
     {
       name: "local-app",
       testDir: "./tests-local",
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        // App under test emits data-testid, not the data-test used by saucedemo.
+        testIdAttribute: "data-testid",
+      },
     },
   ],
 });
