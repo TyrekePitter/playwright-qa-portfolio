@@ -19,6 +19,11 @@ export default defineConfig({
     {
       name: "local-app",
       testDir: "./tests-local",
+      // Streamlit serves one session per connection and re-runs the script
+      // for each. Four parallel workers starved it: the page returned a
+      // header shell and every locator failed as not-found. Measured
+      // 2026-08-23 -- 4 workers 1 passed 15 failed, 1 worker 6 passed.
+      workers: 1,
       use: {
         ...devices["Desktop Chrome"],
         // App under test emits data-testid, not the data-test used by saucedemo.
