@@ -6,9 +6,10 @@ Automated browser tests written in TypeScript with Playwright. This repo is a
 work in progress — the sections below describe what is actually built and
 verified today, not what is planned.
 
-**Current state:** 9 tests, 13 cases, 3 browsers, 39 passing in 23.2s on the CI
-runner. CI runs on every push via GitHub Actions across chromium, firefox and
-webkit. No `waitForTimeout` anywhere, and there won't be.
+**Current state:** two browser suites. Authentication flows against a public
+demo store, and a Streamlit application I built and architected. CI runs the
+first across chromium, firefox and webkit on every push. No `waitForTimeout`
+anywhere, and there won't be.
 
 ## Running it
 
@@ -57,11 +58,12 @@ These tests are excluded from CI by design, as a separate Playwright
 project with its own `testDir`. A CI runner has no Python environment, no
 service, and no credentials to stand the application up. Excluding them
 with an environment-conditional ignore would have reported green on tests
-that never executed; a separate project fails visibly instead. The CI
-number above counts the 39 tests that run on the runner, not these.
+that never executed; a separate project fails visibly instead. The CI badge
+above covers the saucedemo suite only; these tests are not included in it.
 
-Unit and integration coverage for that application lives in its own repo —
-46 pytest tests, no network dependency. This repo covers the browser layer.
+This repo covers the browser layer. The application's own unit and
+integration coverage, 46 pytest tests with no network dependency, is not
+published.
 
 ## Locator strategy
 
@@ -85,7 +87,7 @@ found`. That failure *was* the proof the setting had taken effect — if it
 hadn't, the smoke test would have stayed green and told me nothing. One-word
 fix, back to green. Red → change → green is a stronger read than green alone.
 
-**A one-character mutation discriminated.** Deleting a character from an
+**A one-character mutation discriminated.** In the saucedemo suite, deleting a character from an
 expected string (`Username` → `sername`) turned exactly three cases red and
 left 33 green. Predicted before the run, matched exactly, and matched for the
 stated reason. An all-red result would have meant the tests were coupled;
@@ -148,7 +150,7 @@ next regression would arrive as a slower pass instead of a failure; and
 `waitForTimeout`, which is not used anywhere in this repo.
 
 **Verification.** 15 passed at one worker; 1 flaky and 14 passed with the
-constraint removed; 15 passed again when restored. Separately, deleting one
+constraint removed; 15 passed again when restored. Separately, in the Streamlit suite, deleting one
 character from an expected string turned exactly one case red and left
 fourteen green — the count, which tests would survive, why, and the failure
 class all predicted before the run and all matched.
