@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { HomePage } from "../pages/HomePage";
+import { PortfolioPage } from "../pages/PortfolioPage";
 
 test.describe("Home", () => {
     let homePage: HomePage;
@@ -37,6 +38,17 @@ test.describe("Home", () => {
         const metricMode = (await homePage.tradingModeValue.innerText()).trim();
 
         await expect(homePage.sidebarMode).toContainText(metricMode);
+    });
+
+    // The ten tests below assert that each destination is PRESENT. None of
+    // them asserts that a destination WORKS. This one clicks and checks that
+    // the main region's title changed, which is the difference between a link
+    // existing and a link resolving. beforeEach re-navigates for every test,
+    // so the click cannot leak into any other case.
+    test("clicking a navigation destination loads that page", async ({ page }) => {
+        const portfolioPage = new PortfolioPage(page);
+        await homePage.navItem("Portfolio").click();
+        await expect(portfolioPage.heading).toBeVisible();
     });
 
     const navNames = [
