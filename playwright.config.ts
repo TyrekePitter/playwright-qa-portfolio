@@ -31,5 +31,16 @@ export default defineConfig({
         baseURL: process.env.APP_URL ?? "http://localhost:8501",
       },
     },
+    {
+      name: "api",
+      testDir: "./tests-api",
+      // The three browser projects inherit the top-level testDir, so a
+      // spec placed there runs once per engine for identical results.
+      // API tests need no browser. Own testDir keeps the count honest:
+      // one spec, one run. Same mechanism as local-app above.
+      use: {
+        baseURL: "https://jsonplaceholder.typicode.com",
+      },
+    },
   ],
 });
