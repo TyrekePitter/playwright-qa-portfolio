@@ -6,10 +6,15 @@ Automated browser tests written in TypeScript with Playwright. This repo is a
 work in progress — the sections below describe what is actually built and
 verified today, not what is planned.
 
-**Current state:** two browser suites. Authentication flows against a public
-demo store, and a Streamlit application I built and architected. CI runs the
-first across chromium, firefox and webkit on every push. No `waitForTimeout`
-anywhere, and there won't be.
+**Current state:** two browser suites and an API suite. Authentication flows
+against a public demo store, a Streamlit application I built and architected,
+and contract, error-path and characterization tests against a public REST API.
+CI runs the browser suite across chromium, firefox and webkit on every push. No
+`waitForTimeout` anywhere, and there won't be.
+
+Generated tests get triaged, not adopted. Two rounds of that triage, with the
+calls, the misreads and the corrections kept separate, are written up in
+[AI-JUDGMENT.md](AI-JUDGMENT.md).
 
 ## Running it
 
@@ -64,6 +69,57 @@ above covers the saucedemo suite only; these tests are not included in it.
 This repo covers the browser layer. The application's own unit and
 integration coverage, 46 pytest tests with no network dependency, is not
 published.
+
+**API - contract, error paths and characterization against a public REST API**
+
+Nine tests against `jsonplaceholder.typicode.com` using Playwright's built-in
+`request` fixture. No browser, no auth and no local service, so the suite runs
+in about two seconds.
+
+Every assertion traces to a response observed before it was written. The
+malformed-request cases came out of a throwaway probe that only printed status,
+content type and body for five candidate inputs. The tests were then written
+against what came back rather than against what a well-behaved API would have
+returned, and that distinction changed two of them.
+
+**A malformed body returns 500, not 400.** An unparseable JSON payload declared
+as `application/json` produces `500 Internal Server Error` with a `text/html`
+body carrying a `SyntaxError` stack trace. A malformed request body is a client
+error and 400 would be correct. The test pins the observed 500 and says in a
+comment that it fails if that changes, including if it changes to the correct
+response, which is when someone should update the expectation deliberately. It
+asserts on `text()` rather than `json()`, because parsing that response throws
+and the failure would then report a parse error instead of the wrong status.
+
+**Malformed and absent ids are indistinguishable.** A non-numeric id and a
+negative id both return `404` with `{}`, the same response as a well-formed id
+that does not exist. Three input partitions, one outcome, and the property
+worth pinning is that the service reveals nothing different for any of them.
+The two malformed cases are generated from one loop so that each reports
+independently.
+
+**Two tests are labelled characterization rather than contract.** This target is
+a documented mock that fakes writes: it accepts a POST with no body at all, and
+echoes documented fields back holding wrong types, both with a `201`. That is
+published behavior and not a defect, so those tests pin it and say so. If the
+target is ever swapped for a validating API they fail, which is the reason they
+exist.
+
+Deliberately not asserted: the collection length, because 100 is a fixture size
+and not a contract, and the value of a created `id`, because 101 is computed off
+that same fixture size.
+
+All three malformed-request tests were mutation-tested. One assertion broken at
+a time, with the number and identity of the failing cases predicted before each
+run: one red of nine, then two red of nine from a single generated line, then
+one red of nine. Each matched. The middle one carries the most information,
+because two independent failures from one source line is what proves the loop
+generates separate tests rather than one test with two assertions that would
+stop at the first.
+
+**This suite is not in CI.** The workflow is scoped to the three browser
+projects, so the badge above covers the saucedemo suite only. Nothing blocks
+adding it. It has not been done.
 
 ## Locator strategy
 
@@ -183,4 +239,7 @@ Playwright, TypeScript, `tsconfig` strict mode. Chromium, Firefox, WebKit.
 
 ## Not built yet
 
-API tests are Weeks 4-6. This README will say so until they exist.
+Test design documentation. The selection reasoning behind these suites, the
+equivalence partitions, the boundary values and what was deliberately left
+unautomated, exists in working notes and not in this repo. This section says so
+until it does.
