@@ -66,4 +66,61 @@ test.describe("posts API", () => {
     // detail of the stand-in.
     expect(typeof created.id).toBe("number");
   });
+
+  // Measured 2026-09-14: a body that is not parseable JSON, declared as
+  // application/json, returns 500 with a text/html body carrying a
+  // SyntaxError stack trace. A malformed request body is a client error
+  // and 400 is the correct response; 500 is what this service returns.
+  // This test pins what the service does, and it fails if that changes -
+  // including if it changes to the correct 400, which is when someone
+  // should read this comment and update the expectation deliberately.
+  test("an unparseable JSON body returns 500 with a non-JSON error body", async ({ request }) => {
+    const res = await request.post("/posts", {
+      headers: { "content-type": "application/json" },
+      data: '{"title": "x", ',
+    });
+    expect(res.status()).toBe(500);
+    // Deliberately not res.json(). This response is text/html, so
+    // parsing it throws before any assertion could run. The failure
+    // would report a parse error rather than the wrong status.
+    expect(res.headers()["content-type"]).toContain("text/html");
+    expect(await res.text()).toContain("SyntaxError");
+  });
+
+  // Measured 2026-09-14: a non-numeric id and a negative id both return
+  // 404 with {} - the same response as the well-formed but absent id
+  // tested above. Three input partitions, one outcome. The property
+  // worth pinning is that the service does not distinguish malformed
+  // from absent, and reveals nothing different for either. Two cases
+  // generated at collection time so each reports independently.
+  for (const id of ["abc", "-1"]) {
+    test(`a malformed post id (${id}) returns 404 with an empty object`, async ({ request }) => {
+      const res = await request.get(`/posts/${id}`);
+      expect(res.status()).toBe(404);
+      expect(res.headers()["content-type"]).toContain("application/json");
+      expect(await res.json()).toEqual({});
+    });
+  }
+
+  // CHARACTERIZATION TEST. Measured 2026-09-14: a POST with no body at
+  // all returns 201 with an assigned id, and a POST whose documented
+  // field names carry wrong types returns 201 and echoes them back
+  // unchanged. Distinct from the undocumented-field test above: that
+  // one proves an extra field is accepted, these prove the documented
+  // fields are not type-checked and that a body is not required at all.
+  // A validating API would reject both.
+  test("the posts endpoint requires no body and validates no field types", async ({ request }) => {
+    const empty = await request.post("/posts");
+    expect(empty.status()).toBe(201);
+    expect(typeof (await empty.json()).id).toBe("number");
+
+    const wrongTypes = await request.post("/posts", {
+      data: { title: 12345, userId: "abc", body: null },
+    });
+    expect(wrongTypes.status()).toBe(201);
+    const created = await wrongTypes.json();
+    expect(created.title).toBe(12345);
+    expect(created.userId).toBe("abc");
+    expect(created.body).toBeNull();
+  });
 });
