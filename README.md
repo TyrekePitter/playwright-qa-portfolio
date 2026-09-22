@@ -24,6 +24,18 @@ npx playwright install
 npm test
 ```
 
+`npm test` runs everything that works on any machine: the saucedemo suite in
+all three browsers, plus the API suite. The Streamlit suite needs its
+application running at `http://localhost:8501` (or at `APP_URL` if set), so it
+has its own script:
+
+```bash
+npm run test:local
+```
+
+Without the application running, all sixteen fail at the first navigation with
+`net::ERR_CONNECTION_REFUSED`. That is the expected result, not a defect.
+
 ## Coverage
 
 **Browser E2E — authentication flows against saucedemo.com**
@@ -53,7 +65,7 @@ validator leaves every other test green and breaks only this one.
 
 **Browser E2E — a Streamlit application I built and architected**
 
-Fifteen tests against the local UI of a paper-trading system I wrote in
+Sixteen tests against the local UI of a paper-trading system I wrote in
 Python. Testing an application whose internals I designed is a different
 exercise from testing a demo store: the failures are mine, and diagnosing
 them means reasoning about the framework's render model rather than
@@ -143,7 +155,7 @@ found`. That failure *was* the proof the setting had taken effect — if it
 hadn't, the smoke test would have stayed green and told me nothing. One-word
 fix, back to green. Red → change → green is a stronger read than green alone.
 
-**A one-character mutation discriminated.** In the saucedemo suite, deleting a character from an
+**A one-character mutation discriminated.** In the saucedemo login suite on 2026-08-12, then 36 cases, deleting a character from an
 expected string (`Username` → `sername`) turned exactly three cases red and
 left 33 green. Predicted before the run, matched exactly, and matched for the
 stated reason. An all-red result would have meant the tests were coupled;

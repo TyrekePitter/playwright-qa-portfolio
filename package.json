@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test --project=chromium --project=firefox --project=webkit --project=api",
+    "test:local": "playwright test --project=local-app"
   },
   "repository": {
     "type": "git",
