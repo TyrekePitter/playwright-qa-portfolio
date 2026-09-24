@@ -9,7 +9,8 @@ verified today, not what is planned.
 **Current state:** two browser suites and an API suite. Authentication flows
 against a public demo store, a Streamlit application I built and architected,
 and contract, error-path and characterization tests against a public REST API.
-CI runs the browser suite across chromium, firefox and webkit on every push. No
+CI runs the browser suite across chromium, firefox and webkit, and the API
+suite, on every push. No
 `waitForTimeout` anywhere, and there won't be.
 
 Generated tests get triaged, not adopted. Two rounds of that triage, with the
@@ -76,7 +77,7 @@ project with its own `testDir`. A CI runner has no Python environment, no
 service, and no credentials to stand the application up. Excluding them
 with an environment-conditional ignore would have reported green on tests
 that never executed; a separate project fails visibly instead. The CI badge
-above covers the saucedemo suite only; these tests are not included in it.
+above does not cover these tests.
 
 This repo covers the browser layer. The application's own unit and
 integration coverage, 46 pytest tests with no network dependency, is not
@@ -129,9 +130,9 @@ because two independent failures from one source line is what proves the loop
 generates separate tests rather than one test with two assertions that would
 stop at the first.
 
-**This suite is not in CI.** The workflow is scoped to the three browser
-projects, so the badge above covers the saucedemo suite only. Nothing blocks
-adding it. It has not been done.
+**This suite runs in CI** alongside the three browser projects. It calls a
+third-party service, so an outage there turns the badge red for a reason
+outside this repo. That trade is accepted and stated here.
 
 ## Locator strategy
 
