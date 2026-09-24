@@ -183,6 +183,11 @@ isolated it — same commit, same application, same locators:
 | 3 | 1 worker, headless, single test | 1 passed |
 | 4 | 1 worker, full project | 6 passed, 10 failed |
 
+**Correction, 2026-09-24.** The suite held 15 tests on 2026-08-27, when this
+write-up was added; a 16th arrived on 2026-09-03. Runs 1 and 4 above each
+total 16, which does not match. Their raw output was not kept, so the
+figures are left as recorded rather than corrected from memory.
+
 Runs 2 and 3 eliminate display mode. **Run 4 is the one that matters:**
 dropping to a single worker did not produce a green suite. It moved the
 result from 1 passing to 6, isolating concurrency as the cause of that
