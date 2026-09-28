@@ -80,8 +80,7 @@ that never executed; a separate project fails visibly instead. The CI badge
 above does not cover these tests.
 
 This repo covers the browser layer. The application's own unit and
-integration coverage, 46 pytest tests with no network dependency, is not
-published.
+integration coverage, 46 pytest tests, is not published.
 
 **API - contract, error paths and characterization against a public REST API**
 
