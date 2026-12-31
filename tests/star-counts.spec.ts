@@ -12,7 +12,7 @@ const LOWDB = "https://api.github.com/repos/typicode/lowdb";
 const MOCKED_STARS = 1234;
 const MOCKED_DISPLAY = "1.2k";
 const LOWDB_STARS = 4321;
-const LOWDB_DISPLAY = "4.3k";
+const LOWDB_DISPLAY = display(LOWDB_STARS);
 
 // The page's own display rule, restated so the built-in count can be derived
 // from whatever number the served HTML carries today.
@@ -79,6 +79,12 @@ async function openWithMocks(page: Page, jsonServer: (route: Route) => Promise<v
   expect(served, "built-in json-server count in the served HTML").not.toBeNull();
   const builtIn = display(Number(served![1]));
   expect(builtIn, "built-in count must be distinguishable from the mock").not.toBe(MOCKED_DISPLAY);
+
+  // If lowdb already showed the mocked display, the wait below would pass
+  // before the page had handled anything.
+  const lowdbServed = html.match(/data-repo="typicode\/lowdb"[\s\S]*?class="stars">(\d+)</);
+  expect(lowdbServed, "built-in lowdb count in the served HTML").not.toBeNull();
+  expect(display(Number(lowdbServed![1])), "built-in lowdb count must be distinguishable from the mock").not.toBe(LOWDB_DISPLAY);
 
   await expect(starCount(page, "typicode/lowdb")).toHaveText(LOWDB_DISPLAY);
 

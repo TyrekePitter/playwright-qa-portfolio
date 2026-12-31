@@ -6,7 +6,8 @@ Automated browser tests written in TypeScript with Playwright. This repo is a
 work in progress — the sections below describe what is actually built and
 verified today, not what is planned.
 
-**Current state:** two browser suites and an API suite. Authentication flows
+**Current state:** two browser suites, mocked network cases on a third-party
+page, and an API suite. Authentication flows
 against a public demo store, a Streamlit application I built and architected,
 and contract, error-path and characterization tests against a public REST API.
 CI runs the browser suite across chromium, firefox and webkit, and the API
