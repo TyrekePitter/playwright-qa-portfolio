@@ -133,6 +133,17 @@ stop at the first.
 third-party service, so an outage there turns the badge red for a reason
 outside this repo. That trade is accepted and stated here.
 
+**Browser - mocked network states on a third-party page**
+
+Three cases in `tests/star-counts.spec.ts` use `page.route` to mock the GitHub
+API calls made by the jsonplaceholder.typicode.com homepage: a successful reply,
+a server error and an aborted request. Each asserts that the mock was hit, and
+any other `api.github.com` request fails the test. They show how that page
+handles three replies, not that GitHub returns that shape, and not how it
+behaves on a slow or hanging request. The page is not mine and is not an
+application under test: it loads live from a third party, so a redesign or an
+outage there can turn CI red with no change in this repo.
+
 ## Locator strategy
 
 Test IDs, via `getByTestId` with `testIdAttribute: "data-test"`.
