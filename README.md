@@ -6,7 +6,8 @@ Automated browser tests written in TypeScript with Playwright. This repo is a
 work in progress — the sections below describe what is actually built and
 verified today, not what is planned.
 
-**Current state:** two browser suites and an API suite. Authentication flows
+**Current state:** two browser suites, mocked network cases on a third-party
+page, and an API suite. Authentication flows
 against a public demo store, a Streamlit application I built and architected,
 and contract, error-path and characterization tests against a public REST API.
 CI runs the browser suite across chromium, firefox and webkit, and the API
@@ -132,6 +133,17 @@ stop at the first.
 **This suite runs in CI** alongside the three browser projects. It calls a
 third-party service, so an outage there turns the badge red for a reason
 outside this repo. That trade is accepted and stated here.
+
+**Browser - mocked network states on a third-party page**
+
+Three cases in `tests/star-counts.spec.ts` use `page.route` to mock the GitHub
+API calls made by the jsonplaceholder.typicode.com homepage: a successful reply,
+a server error and an aborted request. Each asserts that the mock was hit, and
+any other `api.github.com` request fails the test. They show how that page
+handles three replies, not that GitHub returns that shape, and not how it
+behaves on a slow or hanging request. The page is not mine and is not an
+application under test: it loads live from a third party, so a redesign or an
+outage there can turn CI red with no change in this repo.
 
 ## Locator strategy
 
